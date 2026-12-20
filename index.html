@@ -86,7 +86,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 /* Dashboard tabs */
 .dash-tabs{display:flex;gap:0;margin:16px 16px 0;border-radius:var(--radius-sm);overflow:hidden;border:1.5px solid var(--gray-200)}
-.dash-tab{flex:1;padding:10px;border:none;background:white;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--gray-400);text-align:center;border-right:1px solid var(--gray-200)}
+.dash-tab{flex:1;padding:10px 2px;white-space:nowrap;border:none;background:white;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--gray-400);text-align:center;border-right:1px solid var(--gray-200)}
 .dash-tab:last-child{border-right:none}
 .dash-tab.active{background:var(--green);color:white}
 .dash-section{display:none}
@@ -235,6 +235,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 <div id="page-dash" class="page">
   <div class="dash-tabs">
     <button class="dash-tab active" onclick="switchDash('daily')">รายวัน</button>
+    <button class="dash-tab" onclick="switchDash('weekly')">สัปดาห์</button>
     <button class="dash-tab" onclick="switchDash('monthly')">รายเดือน</button>
     <button class="dash-tab" onclick="switchDash('sku')">SKU</button>
     <button class="dash-tab" onclick="switchDash('staff')">พนักงาน</button>
@@ -252,11 +253,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
       <div><div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:2px">💰 มูลค่าสูญเสียสะสม</div><div style="font-size:11px;color:var(--gray-400)">(D+H) × ฿2.21/ใบ</div></div>
       <div id="val-daily-total" class="summary-val">—</div>
     </div>
-    <div class="card">
-      <div class="card-title">📈 % Dent Rate รายวัน</div>
-      <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:#057948"></div>Store</div><div class="legend-item"><div class="legend-dot" style="background:#E61E2B"></div>OP</div></div>
-      <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
-    </div>
+    <div class="hint" style="margin:10px 16px 0">💡 รายวันดูจำนวนใบอย่างเดียว · % Dent Rate ดูที่แท็บ "สัปดาห์" หรือ "รายเดือน" (แม่นกว่า เพราะวันที่สโตร์กับผลิตไม่ต้องตรงกันเป๊ะ)</div>
     <div class="card">
       <div class="card-title">🔢 จำนวนกระป๋อง Dent รายวัน (ใบ)</div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:rgba(5,121,72,0.8);border-radius:2px"></div>Store (D)</div><div class="legend-item"><div class="legend-dot" style="background:rgba(230,30,43,0.75);border-radius:2px"></div>OP (H)</div></div>
@@ -266,6 +263,30 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
       <div class="card-title">💰 มูลค่าสูญเสีย รายวัน (฿)</div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:#1565C0;border-radius:2px"></div>มูลค่าสูญเสียรวม (฿)</div></div>
       <div class="chart-wrap"><canvas id="chart-daily-val"></canvas></div>
+    </div>
+  </div>
+
+  <!-- รายสัปดาห์ -->
+  <div class="dash-section" id="dash-weekly">
+    <div class="range-btns">
+      <button class="range-btn active" onclick="setWeeklyRange(8)"  id="wrange-8">8 สัปดาห์</button>
+      <button class="range-btn"        onclick="setWeeklyRange(16)" id="wrange-16">16 สัปดาห์</button>
+      <button class="range-btn"        onclick="setWeeklyRange(0)"  id="wrange-0">ทั้งหมด</button>
+    </div>
+    <div class="summary-card">
+      <div><div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:2px">💰 มูลค่าสูญเสียสะสม</div><div style="font-size:11px;color:var(--gray-400)">(D+H) × ฿2.21/ใบ</div></div>
+      <div id="val-weekly-total" class="summary-val">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 % Dent Rate รายสัปดาห์</div>
+      <div class="hint" style="margin:-6px 0 8px">สัปดาห์เริ่มวันจันทร์ · จุดที่ไม่มีเส้น = สัปดาห์นั้นไม่มีบันทึกฝ่ายผลิต</div>
+      <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:#057948"></div>Store % (D/C)</div><div class="legend-item"><div class="legend-dot" style="background:#E61E2B"></div>OP % (H/C)</div></div>
+      <div class="chart-wrap"><canvas id="chart-weekly"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔢 จำนวนกระป๋อง Dent รายสัปดาห์ (ใบ)</div>
+      <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:rgba(5,121,72,0.8);border-radius:2px"></div>Store (D)</div><div class="legend-item"><div class="legend-dot" style="background:rgba(230,30,43,0.75);border-radius:2px"></div>OP (H)</div></div>
+      <div class="chart-wrap"><canvas id="chart-weekly-cnt"></canvas></div>
     </div>
   </div>
 
@@ -398,13 +419,14 @@ let currentRole="store",selectedShift="",selectedStaff=[];
 let currentLogType="store",logData=[],editRowIndex=-1;
 let logPage=0; const LOG_PAGE_SIZE=20;
 let dashData=null;
-let charts={daily:null,dailyCnt:null,dailyVal:null,monthly:null,monthlyCnt:null,monthlyVal:null,sku:null};
+let charts={weekly:null,weeklyCnt:null,daily:null,dailyCnt:null,dailyVal:null,monthly:null,monthlyCnt:null,monthlyVal:null,sku:null};
 const SKU_COLORS=["#057948","#E61E2B","#1565C0","#f59e0b","#7c3aed"];
 const PRICE_PER_CAN=2.21;
 const fmtBaht=v=>"฿"+v.toLocaleString("th-TH",{minimumFractionDigits:0,maximumFractionDigits:0});
 
 // Filter state
 let dailyRange=7;
+let weeklyRange=8;
 let monthlyYear=new Date().getFullYear();
 
 // ═══ INIT
@@ -445,8 +467,9 @@ function renderHome(d){
 let currentDashTab="daily";
 function switchDash(tab){
   currentDashTab=tab;
-  ["daily","monthly","sku","staff"].forEach(t=>document.getElementById("dash-"+t).classList.toggle("active",t===tab));
-  document.querySelectorAll(".dash-tab").forEach((el,i)=>el.classList.toggle("active",["daily","monthly","sku","staff"][i]===tab));
+  const TABS=["daily","weekly","monthly","sku","staff"];
+  TABS.forEach(t=>document.getElementById("dash-"+t).classList.toggle("active",t===tab));
+  document.querySelectorAll(".dash-tab").forEach((el,i)=>el.classList.toggle("active",TABS[i]===tab));
   if(dashData)renderDashTab(tab,dashData);
 }
 
@@ -472,6 +495,7 @@ function buildYearPicker(d){
 
 function renderDashTab(tab,d){
   if(tab==="daily")   renderDailyCharts(filterDaily(d.trendDaily,dailyRange));
+  if(tab==="weekly")  renderWeeklyCharts(filterDaily(d.trendWeekly,weeklyRange));
   if(tab==="monthly") renderMonthlyCharts(filterMonthly(d.trendMonthly,monthlyYear));
   if(tab==="sku")     renderSkuChart(d);
   if(tab==="staff")   renderStaffStats(d.staffStore,d.staffProd);
@@ -486,6 +510,13 @@ function setDailyRange(n){
 function filterDaily(trend,n){
   if(!trend)return[];
   return n===0?trend:trend.slice(-n);
+}
+
+// ── Weekly range filter
+function setWeeklyRange(n){
+  weeklyRange=n;
+  ["8","16","0"].forEach(r=>document.getElementById("wrange-"+r).classList.toggle("active",String(n)===r));
+  if(dashData)renderWeeklyCharts(filterDaily(dashData.trendWeekly,n));
 }
 
 // ── Monthly year filter
@@ -517,15 +548,26 @@ function renderDailyCharts(trend){
   trend.forEach(r=>{totalDH+=(r.D||0)+(r.H||0);});
   document.getElementById("val-daily-total").textContent=fmtBaht(totalDH*PRICE_PER_CAN);
   const labels=trend.map(r=>r.label);
-  charts.daily=mkLine("chart-daily",charts.daily,labels,[
-    {label:"Store %",data:trend.map(r=>r.storeRate!==null?+(r.storeRate*100).toFixed(4):null),borderColor:"#057948",backgroundColor:"rgba(5,121,72,0.08)",borderWidth:2.5,pointRadius:3,tension:0.3,fill:true,spanGaps:true},
-    {label:"OP %",  data:trend.map(r=>r.opRate!==null?+(r.opRate*100).toFixed(4):null),borderColor:"#E61E2B",backgroundColor:"transparent",borderWidth:2.5,pointRadius:3,tension:0.3,fill:false,spanGaps:true},
-  ]);
   charts.dailyCnt=mkStackedBar("chart-daily-cnt",charts.dailyCnt,labels,[
     {label:"Store D",data:trend.map(r=>r.D||0),backgroundColor:"rgba(5,121,72,0.8)",borderRadius:3,stack:"s"},
     {label:"OP H",  data:trend.map(r=>r.H||0),backgroundColor:"rgba(230,30,43,0.75)",borderRadius:3,stack:"s"},
   ]);
   charts.dailyVal=mkBar("chart-daily-val",charts.dailyVal,labels,trend.map(r=>+(((r.D||0)+(r.H||0))*PRICE_PER_CAN).toFixed(2)));
+}
+
+function renderWeeklyCharts(trend){
+  trend=trend||[];
+  let totalDH=0;trend.forEach(r=>{totalDH+=(r.D||0)+(r.H||0);});
+  document.getElementById("val-weekly-total").textContent=fmtBaht(totalDH*PRICE_PER_CAN);
+  const labels=trend.map(r=>r.label);
+  charts.weekly=mkLine("chart-weekly",charts.weekly,labels,[
+    {label:"Store %",data:trend.map(r=>r.storeRate!==null?+(r.storeRate*100).toFixed(4):null),borderColor:"#057948",backgroundColor:"rgba(5,121,72,0.08)",borderWidth:2.5,pointRadius:3,cubicInterpolationMode:"monotone",fill:true,spanGaps:false},
+    {label:"OP %",  data:trend.map(r=>r.opRate!==null?+(r.opRate*100).toFixed(4):null),borderColor:"#E61E2B",backgroundColor:"transparent",borderWidth:2.5,pointRadius:3,cubicInterpolationMode:"monotone",fill:false,spanGaps:false},
+  ]);
+  charts.weeklyCnt=mkStackedBar("chart-weekly-cnt",charts.weeklyCnt,labels,[
+    {label:"Store D",data:trend.map(r=>r.D||0),backgroundColor:"rgba(5,121,72,0.8)",borderRadius:3,stack:"s"},
+    {label:"OP H",  data:trend.map(r=>r.H||0),backgroundColor:"rgba(230,30,43,0.75)",borderRadius:3,stack:"s"},
+  ]);
 }
 
 function renderMonthlyCharts(trend){
