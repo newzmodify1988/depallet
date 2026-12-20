@@ -235,7 +235,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 <div id="page-dash" class="page">
   <div class="dash-tabs">
     <button class="dash-tab active" onclick="switchDash('daily')">รายวัน</button>
-    <button class="dash-tab" onclick="switchDash('weekly')">สัปดาห์</button>
+    <button class="dash-tab" onclick="switchDash('weekly')">Week</button>
     <button class="dash-tab" onclick="switchDash('monthly')">รายเดือน</button>
     <button class="dash-tab" onclick="switchDash('sku')">SKU</button>
     <button class="dash-tab" onclick="switchDash('staff')">พนักงาน</button>
@@ -253,7 +253,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
       <div><div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:2px">💰 มูลค่าสูญเสียสะสม</div><div style="font-size:11px;color:var(--gray-400)">(D+H) × ฿2.21/ใบ</div></div>
       <div id="val-daily-total" class="summary-val">—</div>
     </div>
-    <div class="hint" style="margin:10px 16px 0">💡 รายวันดูจำนวนใบอย่างเดียว · % Dent Rate ดูที่แท็บ "สัปดาห์" หรือ "รายเดือน" (แม่นกว่า เพราะวันที่สโตร์กับผลิตไม่ต้องตรงกันเป๊ะ)</div>
+    <div class="hint" style="margin:10px 16px 0">💡 รายวันดูจำนวนใบอย่างเดียว · % Dent Rate ดูที่แท็บ "Week" หรือ "รายเดือน" (แม่นกว่า เพราะวันที่สโตร์กับผลิตไม่ต้องตรงกันเป๊ะ)</div>
     <div class="card">
       <div class="card-title">🔢 จำนวนกระป๋อง Dent รายวัน (ใบ)</div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:rgba(5,121,72,0.8);border-radius:2px"></div>Store (D)</div><div class="legend-item"><div class="legend-dot" style="background:rgba(230,30,43,0.75);border-radius:2px"></div>OP (H)</div></div>
@@ -266,11 +266,11 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
   </div>
 
-  <!-- รายสัปดาห์ -->
+  <!-- Week -->
   <div class="dash-section" id="dash-weekly">
     <div class="range-btns">
-      <button class="range-btn active" onclick="setWeeklyRange(8)"  id="wrange-8">8 สัปดาห์</button>
-      <button class="range-btn"        onclick="setWeeklyRange(16)" id="wrange-16">16 สัปดาห์</button>
+      <button class="range-btn active" onclick="setWeeklyRange(8)"  id="wrange-8">8 Week</button>
+      <button class="range-btn"        onclick="setWeeklyRange(16)" id="wrange-16">16 Week</button>
       <button class="range-btn"        onclick="setWeeklyRange(0)"  id="wrange-0">ทั้งหมด</button>
     </div>
     <div class="summary-card">
@@ -278,13 +278,13 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
       <div id="val-weekly-total" class="summary-val">—</div>
     </div>
     <div class="card">
-      <div class="card-title">📈 % Dent Rate รายสัปดาห์</div>
-      <div class="hint" style="margin:-6px 0 8px">สัปดาห์เริ่มวันจันทร์ · จุดที่ไม่มีเส้น = สัปดาห์นั้นไม่มีบันทึกฝ่ายผลิต</div>
+      <div class="card-title">📈 % Dent Rate รายWeek</div>
+      <div class="hint" style="margin:-6px 0 8px">Week เริ่มวันจันทร์ (เลข Week แบบ ISO) · แตะจุดเพื่อดูช่วงวันที่ · จุดที่ขาด = Week นั้นไม่มีบันทึกฝ่ายผลิต</div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:#057948"></div>Store % (D/C)</div><div class="legend-item"><div class="legend-dot" style="background:#E61E2B"></div>OP % (H/C)</div></div>
       <div class="chart-wrap"><canvas id="chart-weekly"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-title">🔢 จำนวนกระป๋อง Dent รายสัปดาห์ (ใบ)</div>
+      <div class="card-title">🔢 จำนวนกระป๋อง Dent รายWeek (ใบ)</div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:rgba(5,121,72,0.8);border-radius:2px"></div>Store (D)</div><div class="legend-item"><div class="legend-dot" style="background:rgba(230,30,43,0.75);border-radius:2px"></div>OP (H)</div></div>
       <div class="chart-wrap"><canvas id="chart-weekly-cnt"></canvas></div>
     </div>
@@ -560,6 +560,7 @@ function renderWeeklyCharts(trend){
   let totalDH=0;trend.forEach(r=>{totalDH+=(r.D||0)+(r.H||0);});
   document.getElementById("val-weekly-total").textContent=fmtBaht(totalDH*PRICE_PER_CAN);
   const labels=trend.map(r=>r.label);
+  const wTip={callbacks:{title:items=>{const r=trend[items[0].dataIndex];return r.label+(r.range?"  ("+r.range+")":"");}}};
   charts.weekly=mkLine("chart-weekly",charts.weekly,labels,[
     {label:"Store %",data:trend.map(r=>r.storeRate!==null?+(r.storeRate*100).toFixed(4):null),borderColor:"#057948",backgroundColor:"rgba(5,121,72,0.08)",borderWidth:2.5,pointRadius:3,cubicInterpolationMode:"monotone",fill:true,spanGaps:false},
     {label:"OP %",  data:trend.map(r=>r.opRate!==null?+(r.opRate*100).toFixed(4):null),borderColor:"#E61E2B",backgroundColor:"transparent",borderWidth:2.5,pointRadius:3,cubicInterpolationMode:"monotone",fill:false,spanGaps:false},
@@ -568,6 +569,7 @@ function renderWeeklyCharts(trend){
     {label:"Store D",data:trend.map(r=>r.D||0),backgroundColor:"rgba(5,121,72,0.8)",borderRadius:3,stack:"s"},
     {label:"OP H",  data:trend.map(r=>r.H||0),backgroundColor:"rgba(230,30,43,0.75)",borderRadius:3,stack:"s"},
   ]);
+  [charts.weekly,charts.weeklyCnt].forEach(c=>{c.options.plugins.tooltip=wTip;c.update();});
 }
 
 function renderMonthlyCharts(trend){
