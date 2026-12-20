@@ -195,8 +195,8 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
     </div>
     <div class="field">
       <label>SKU <span class="req">*</span></label>
-      <select id="f-sku" onchange="onSkuChange()"><option value="">— เลือก SKU —</option></select>
-      <div class="other-row" id="sku-other-row"><input type="text" id="f-sku-custom" placeholder="พิมพ์ SKU ใหม่"><button type="button" class="btn-add" onclick="confirmCustomSku()">+ เพิ่ม</button></div>
+      <select id="f-sku"><option value="">— เลือก SKU —</option></select>
+      <div class="hint">ไม่มี SKU ที่ต้องการ? แจ้งหัวหน้าให้เพิ่มในรายการ</div>
     </div>
     <div id="fields-store">
       <div class="field">
@@ -641,9 +641,7 @@ function loadMoreLog(){renderLogPage(currentLogType,logPage+1);}
 
 // ═══ FORM
 function buildFormSelects(){buildSkuSelect();buildSupplierSelect();}
-function buildSkuSelect(){const sel=document.getElementById("f-sku"),cur=sel.value;sel.innerHTML='<option value="">— เลือก SKU —</option>';MASTER.skus.forEach(s=>{const o=document.createElement("option");o.value=o.textContent=s;sel.appendChild(o);});const oth=document.createElement("option");oth.value="__other__";oth.textContent="อื่นๆ (พิมพ์เอง)";sel.appendChild(oth);if(cur&&cur!=="__other__")sel.value=cur;}
-function onSkuChange(){const isO=document.getElementById("f-sku").value==="__other__";document.getElementById("sku-other-row").className=isO?"other-row show":"other-row";if(isO)document.getElementById("f-sku-custom").focus();}
-function confirmCustomSku(){const val=document.getElementById("f-sku-custom").value.trim().toUpperCase();if(!val)return;if(!MASTER.skus.includes(val)){MASTER.skus.push(val);google.script.run._addMasterItem("sku",val);showToast("เพิ่ม SKU: "+val);}buildSkuSelect();document.getElementById("f-sku").value=val;document.getElementById("f-sku-custom").value="";document.getElementById("sku-other-row").className="other-row";}
+function buildSkuSelect(){const sel=document.getElementById("f-sku"),cur=sel.value;sel.innerHTML='<option value="">— เลือก SKU —</option>';[...new Set(MASTER.skus)].forEach(x=>{const o=document.createElement("option");o.value=o.textContent=x;sel.appendChild(o);});if(cur)sel.value=cur;}
 function buildSupplierSelect(){const sel=document.getElementById("f-supplier");sel.innerHTML='<option value="">— เลือก Supplier —</option>';MASTER.suppliers.forEach(s=>{const o=document.createElement("option");o.value=o.textContent=s;sel.appendChild(o);});const oth=document.createElement("option");oth.value="__other__";oth.textContent="อื่นๆ (พิมพ์เอง)";sel.appendChild(oth);}
 function onSupplierChange(){const isO=document.getElementById("f-supplier").value==="__other__";document.getElementById("supplier-other-row").className=isO?"other-row show":"other-row";if(isO)document.getElementById("f-supplier-custom").focus();}
 function confirmCustomSupplier(){const val=document.getElementById("f-supplier-custom").value.trim().toUpperCase();if(!val)return;if(!MASTER.suppliers.includes(val)){MASTER.suppliers.push(val);google.script.run._addMasterItem("supplier",val);showToast("เพิ่ม Supplier: "+val);}buildSupplierSelect();document.getElementById("f-supplier").value=val;document.getElementById("f-supplier-custom").value="";document.getElementById("supplier-other-row").className="other-row";}
@@ -657,7 +655,7 @@ function adj(id,d){const el=document.getElementById(id);el.value=Math.max(0,(par
 function handleSubmit(){
   if(!selectedShift){showToast("กรุณาเลือกกะ","error");return;}
   const shiftVal=document.getElementById("f-shift").value;if(!shiftVal){showToast("กรุณาเลือกกะ","error");return;}
-  const skuVal=document.getElementById("f-sku").value;if(!skuVal||skuVal==="__other__"){showToast("กรุณาเลือก SKU","error");return;}
+  const skuVal=document.getElementById("f-sku").value;if(!skuVal){showToast("กรุณาเลือก SKU","error");return;}
   if(selectedStaff.length===0){showToast("กรุณาเลือกชื่อพนักงาน","error");return;}
   const payload={role:currentRole,date:document.getElementById("f-date").value,shift:shiftVal,sku:skuVal,staff:selectedStaff.join(", "),note:document.getElementById("f-note").value.trim()};
   if(currentRole==="store"){const sup=document.getElementById("f-supplier").value;if(!sup||sup==="__other__"){showToast("กรุณาเลือก Supplier","error");return;}payload.supplier=sup;payload.dented=parseInt(document.getElementById("f-ds").value)||0;}
@@ -673,7 +671,7 @@ function resetForm(){
   ["f-ds","f-dp"].forEach(id=>document.getElementById(id).value=0);
   document.getElementById("f-cu").value="";document.getElementById("f-note").value="";
   document.getElementById("f-sku").value="";document.getElementById("f-supplier").value="";
-  document.getElementById("sku-other-row").className="other-row";document.getElementById("supplier-other-row").className="other-row";
+  document.getElementById("supplier-other-row").className="other-row";
   selectedShift="";selectedStaff=[];
   document.getElementById("shift-A").className="shift-btn";document.getElementById("shift-B").className="shift-btn";
   document.getElementById("f-shift").value="";document.getElementById("shift-time-wrap").style.display="none";
@@ -702,7 +700,7 @@ function openEditModal(idx,type){
     {id:"me-note",label:"หมายเหตุ",val:r[7]||""},
   ];
   const st='width:100%;padding:12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-family:"Sarabun",sans-serif;font-size:15px;background:#f8fafc';
-  document.getElementById("modal-fields").innerHTML=fields.map(f=>{let inp;if(f.type==="select")inp=`<select id="${f.id}" style="${st}">${(f.opts||[]).map(o=>`<option value="${o}"${o===f.val?" selected":""}>${o}</option>`).join("")}</select>`;else if(f.type==="number")inp=`<input type="number" id="${f.id}" value="${f.val}" style="${st}">`;else inp=`<input type="text" id="${f.id}" value="${f.val}" style="${st}">`;return`<div style="margin-bottom:14px"><label style="display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:6px">${f.label}</label>${inp}</div>`;}).join("");
+  document.getElementById("modal-fields").innerHTML=fields.map(f=>{let inp;if(f.type==="select"){const opts=[...new Set(f.opts||[])];if(f.val&&!opts.includes(f.val))opts.unshift(f.val);inp=`<select id="${f.id}" style="${st}">${opts.map(o=>`<option value="${o}"${o===f.val?" selected":""}>${o}</option>`).join("")}</select>`;}else if(f.type==="number")inp=`<input type="number" id="${f.id}" value="${f.val}" style="${st}">`;else inp=`<input type="text" id="${f.id}" value="${f.val}" style="${st}">`;return`<div style="margin-bottom:14px"><label style="display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:6px">${f.label}</label>${inp}</div>`;}).join("");
   document.getElementById("edit-modal").className="modal-overlay show";
 }
 function closeModal(){document.getElementById("edit-modal").className="modal-overlay";}
